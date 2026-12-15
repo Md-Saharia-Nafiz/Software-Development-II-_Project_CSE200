@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BloodLink Login</title>
+    <link rel="icon" type="image/svg+xml" href="/brand/bloodlink-logo.svg">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="login-body">
+    <main class="login-card">
+        <div class="logo large">🩸 BloodLink</div>
+        <p class="muted center">SMART BLOOD DONOR MANAGEMENT SYSTEM</p>
+
+        <form method="post" action="/login">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" value="{{ username or '' }}"
+                   style="font-weight:700;" placeholder="Enter your username" required autofocus>
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password"
+                   style="font-weight:700;" placeholder="Enter your password" required>
+
+            {% if error %}<p class="login-error">{{ error }}</p>{% endif %}
+            <button type="submit" class="btn full">LOGIN</button>
+        </form>
+    </main>
+</body>
+</html>

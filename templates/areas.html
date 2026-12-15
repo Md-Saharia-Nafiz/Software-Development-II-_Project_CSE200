@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+{% block title %}Area Management | BloodLink{% endblock %}
+{% block content %}
+                <h1>Area Management</h1>
+                <p class="sub">Manage the Dhaka area directory.</p>
+
+                <!-- Add Area Form -->
+                <form class="panel searchline" method="post" action="/areas/save">
+                    <input class="area-name-input" name="name" placeholder="Area name" required>
+                    <span class="fixed-zone">Inside Dhaka</span>
+                    <button class="btn">Add Area</button>
+                </form>
+
+                <!-- Area Directory Table -->
+                <div class="panel table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Area Name</th>
+                                <th>Zone</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in rows %}
+                            <tr>
+                                <td>{{ a.id }}</td>
+                                <td class="area-name-cell">{{ a.name }}</td>
+                                <td>{{ a.zone }}</td>
+                                <td>
+                                    <form method="post" action="/areas/{{ a.id }}/delete" onsubmit="return confirm('Delete this area?')">
+                                        <button class="btn tiny danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+{% endblock %}

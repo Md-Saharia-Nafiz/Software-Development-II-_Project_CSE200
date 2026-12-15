@@ -1,0 +1,118 @@
+{% extends "layout.html" %}
+{% block title %}Summary | BloodLink{% endblock %}
+{% block crumb %}Summary{% endblock %}
+{% block head %}
+    <style>
+      /* Summary page — same light theme as the other sections */
+      .sum-notice {
+        display: flex; gap: 14px; align-items: flex-start;
+        background: var(--red-soft);
+        border: 1px solid #f1cdd4;
+        border-left: 5px solid var(--red);
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 18px;
+        color: var(--text);
+        line-height: 1.6;
+      }
+      .sum-notice .icon { font-size: 22px; line-height: 1.2; }
+      .sum-notice b { color: var(--red-dark); }
+
+      .sum-panel { border-top: 4px solid var(--red); }
+      .sum-panel h2 { display: flex; align-items: center; gap: 10px; margin-top: 0; }
+      .sum-panel h2 .badge { background: var(--red-soft); color: var(--red); border-radius: 8px;
+                             font-size: 15px; padding: 4px 9px; }
+      .sum-panel .lead { color: var(--muted); margin: -4px 0 14px; }
+
+      /* Benefits as a clean numbered table */
+      .benefit-table { width: 100%; border-collapse: collapse; }
+      .benefit-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top;
+                          line-height: 1.55; color: var(--text); }
+      .benefit-table tr:nth-child(even) td { background: #fbfcfe; }
+      .benefit-table tr:last-child td { border-bottom: 0; }
+      .benefit-table .num { width: 46px; }
+      .benefit-table .num span { display: inline-flex; align-items: center; justify-content: center;
+                                 width: 28px; height: 28px; border-radius: 50%; background: var(--red-soft);
+                                 color: var(--red); font-weight: 800; font-size: 13px; }
+
+      /* Compatibility table */
+      .compat { width: 100%; border-collapse: collapse; }
+      .compat th { text-align: left; padding: 11px 12px; }
+      .compat td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+      .compat tr:last-child td { border-bottom: 0; }
+      .grp { display: inline-block; min-width: 46px; text-align: center; background: var(--red); color: #fff;
+             font-weight: 800; border-radius: 7px; padding: 6px 9px; font-size: 14px;
+             box-shadow: 0 2px 6px rgba(165, 35, 59, .25); }
+      .chip { display: inline-block; font-weight: 700; font-size: 12.5px; border-radius: 999px;
+              padding: 4px 11px; margin: 2px 5px 2px 0; border: 1px solid transparent; }
+      .chip.ok { background: #e7f6ec; color: #17804e; border-color: #bfe5cc; }
+      .chip.no { background: #fdecee; color: #c62836; border-color: #f5c2c9; }
+      .none { color: var(--muted); font-weight: 600; }
+      .compat-legend { display: flex; gap: 18px; margin: 0 0 12px; font-size: 13px; color: var(--muted); align-items: center; }
+      .compat-note { margin: 16px 0 0; color: var(--text); font-size: 13.5px; line-height: 1.55;
+                     background: var(--red-soft); border: 1px solid #f1cdd4; border-left: 5px solid var(--red);
+                     border-radius: 10px; padding: 11px 14px; }
+      .compat-note b { color: var(--red-dark); }
+    </style>
+{% endblock %}
+{% block content %}
+                <h1>Summary</h1>
+                <p class="sub">Important information about blood donation for donors, patients and BloodLink users.</p>
+
+                <!-- Dhaka only notice -->
+                <div class="sum-notice">
+                    <span class="icon">ⓘ</span>
+                    <div>
+                        <b>Dhaka only:</b> search covers donors and requests inside Dhaka. BloodLink does not verify donors and
+                        cannot guarantee blood availability. Always confirm the donor’s health and eligibility, and use a licensed
+                        hospital or blood bank. Share contact details responsibly.
+                    </div>
+                </div>
+
+                <!-- Why donate blood -->
+                <div class="panel sum-panel">
+                    <h2><span class="badge">♥</span> Why Donate Blood? Benefits of Donating</h2>
+                    <p class="lead">{{ benefits|length }} reasons why every healthy adult should consider donating blood.</p>
+                    <table class="benefit-table">
+                        <tbody>
+                            {% for b in benefits %}
+                            <tr>
+                                <td class="num"><span>{{ loop.index }}</span></td>
+                                <td>{{ b }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Who can give blood to whom -->
+                <div class="panel sum-panel">
+                    <h2><span class="badge">⇄</span> Who Can Give Blood to Whom?</h2>
+                    <div class="compat-legend">
+                        <span><span class="chip ok">A+</span> can donate to</span>
+                        <span><span class="chip no">A+</span> cannot donate to</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="compat">
+                            <thead>
+                                <tr>
+                                    <th style="width:15%">Donor group</th>
+                                    <th style="width:43%">Can donate to</th>
+                                    <th>Cannot donate to</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in compat %}
+                                <tr>
+                                    <td><span class="grp">{{ row.group }}</span></td>
+                                    <td>{% for g in row.can %}<span class="chip ok">{{ g }}</span>{% endfor %}</td>
+                                    <td>{% for g in row.cannot %}<span class="chip no">{{ g }}</span>{% else %}<span class="none">None</span>{% endfor %}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="compat-note">ⓘ <b>Note:</b> This table is for red blood cells. Plasma and platelet matching follows different rules,
+                       and hospitals always cross-match blood before a transfusion.</p>
+                </div>
+{% endblock %}

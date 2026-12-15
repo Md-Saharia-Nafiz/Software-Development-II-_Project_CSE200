@@ -1,0 +1,81 @@
+{% extends "layout.html" %}
+{% block title %}Hospital Management | BloodLink{% endblock %}
+{% block content %}
+                <h1>Hospital Management</h1>
+                <p class="sub">Add and manage hospitals in the directory.</p>
+
+                <!-- Add Hospital Form -->
+                <form class="panel form-grid" method="post" action="/hospitals/save">
+                    <label>Hospital Name *
+                        <input name="name" required>
+                    </label>
+                    <label>Area
+                        <input name="area">
+                    </label>
+                    <label>Address
+                        <input name="address">
+                    </label>
+                    <label>Phone
+                        <input name="phone">
+                    </label>
+                    <label>Website URL
+                        <input name="website" type="url" placeholder="https://example.com">
+                    </label>
+                    <label>Type
+                        <select name="type">
+                            <option>Government</option>
+                            <option>Private</option>
+                            <option>Other</option>
+                        </select>
+                    </label>
+                    <div class="form-actions">
+                        <button class="btn">Add Hospital</button>
+                    </div>
+                </form>
+
+                <!-- Hospitals Table -->
+                <div class="panel table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Area</th>
+                                <th>Address</th>
+                                <th>Phone</th>
+                                <th>Type</th>
+                                <th>Website</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for h in rows %}
+                            <tr>
+                                <td>
+                                    {% if h.website %}
+                                    <a href="{{ h.website }}" target="_blank" rel="noopener noreferrer" class="hospital-link">{{ h.name }}</a>
+                                    {% else %}
+                                    <span>{{ h.name }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ h.area }}</td>
+                                <td>{{ h.address }}</td>
+                                <td>{{ h.phone }}</td>
+                                <td>{{ h.type }}</td>
+                                <td>
+                                    {% if h.website %}
+                                    <a href="{{ h.website }}" target="_blank" rel="noopener noreferrer" class="hospital-link">Visit website</a>
+                                    {% else %}
+                                    <span>—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form method="post" action="/hospitals/{{ h.id }}/delete" onsubmit="return confirm('Delete this hospital?')">
+                                        <button class="btn tiny danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+{% endblock %}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}BloodLink | Blood Donation Management{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="/brand/bloodlink-logo.svg">
+    <link rel="stylesheet" href="/css/style.css">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="shell">
+
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sidebar">
+            <a class="brand" href="/">🩸 BloodLink</a>
+            <div class="side-caption">OFFLINE BLOOD MANAGEMENT</div>
+
+            {% set nav = [
+                ("app-summary", "/application-summary", "ⓘ", "Application Summary"),
+                ("dashboard", "/", "▦", "Dashboard"),
+                ("summary", "/summary", "☰", "Summary"),
+                ("donor-form", "/donors/new", "＋", "Donor Registration"),
+                ("donors", "/donors", "♙", "Manage Donors"),
+                ("search", "/search", "⌕", "Search Blood Donor"),
+                ("requests", "/requests", "♡", "Blood Requests"),
+                ("donations", "/donations", "✚", "Donation Management"),
+                ("hospitals", "/hospitals", "＋", "Hospital Management"),
+                ("areas", "/areas", "⌖", "Area Management"),
+                ("reports", "/reports", "▤", "Reports & Analytics"),
+                ("monthly-analysis", "/monthly-analysis", "▥", "Monthly Analysis"),
+                ("users", "/users", "♧", "User Management"),
+                ("backup", "/backup", "⇧", "Database Backup"),
+                ("settings", "/settings", "⚙", "Settings"),
+            ] %}
+            <nav>
+                {% for key, href, icon, label in nav %}
+                <a {% if page == key %}class="active"{% endif %} href="{{ href }}">{{ icon }} &nbsp; {{ label }}</a>
+                {% endfor %}
+            </nav>
+
+            <div class="side-bottom">
+                <small>Signed in: <b>{{ user }}</b> ({{ role }})</small>
+                <a class="logout" href="/logout">↪ &nbsp; Logout</a>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main">
+            <header class="topbar">
+                <span>BloodLink <span class="muted">/ {% block crumb %}Smart Blood Donor Management{% endblock %}</span></span>
+                <span class="user-chip">● &nbsp;{{ user }}</span>
+            </header>
+
+            <section class="content {% block content_class %}{% endblock %}">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                        {% if category == 'delete-failed' %}
+                        {% set parts = message.split("|", 1) %}<div class="delete-failed-msg" hidden data-id="{{ parts[0] }}" data-name="{{ parts[1] if parts|length > 1 else "" }}"></div>
+                        {% else %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                        {% endif %}
+                    {% endfor %}
+                {% endwith %}
+                {% block content %}{% endblock %}
+            </section>
+        </main>
+
+    </div>
+
+    {% block scripts %}{% endblock %}
+    <script src="/js/app.js"></script>
+</body>
+</html>

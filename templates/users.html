@@ -1,0 +1,193 @@
+{% extends "layout.html" %}
+{% block title %}User Management | BloodLink{% endblock %}
+{% block head %}
+    <style>
+      .users-table td, .users-table th { font-weight: 700; }
+      .searchline .btn { white-space: nowrap; }
+      .users-table .btn:disabled { opacity: .35; cursor: not-allowed; }
+      .user-search { margin-bottom: 18px; }
+      .user-search input { max-width: 420px; }
+      .not-found { text-align: center; padding: 22px; color: #b42332; font-weight: 700; }
+      .role-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; }
+      .role-pill.admin { background: #fbecef; color: #a5233b; }
+      .role-pill.user { background: #e7f1fb; color: #1e4fa8; }
+
+      /* Delete confirmation dialog */
+      .modal-backdrop { position: fixed; inset: 0; background: rgba(20, 24, 35, .55); display: none;
+                        align-items: center; justify-content: center; z-index: 50; }
+      .modal-backdrop.open { display: flex; }
+      .modal { background: #fff; border-radius: 12px; width: min(440px, 92vw); padding: 24px 26px;
+               box-shadow: 0 18px 50px rgba(0, 0, 0, .25); border-top: 5px solid #a5233b; }
+      .modal h2 { margin: 0 0 6px; color: #741d2b; font-size: 19px; }
+      .modal .lock { font-size: 30px; }
+      .modal p { margin: 8px 0; line-height: 1.5; color: #4b566d; font-size: 14px; }
+      .modal .target { background: #fbecef; border-radius: 8px; padding: 10px 12px; margin: 12px 0; font-weight: 700; color: #253047; }
+      .modal input { width: 100%; padding: 10px 11px; border: 1px solid #d7dce5; border-radius: 6px; font: inherit; margin-top: 4px; }
+      .modal .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+      .modal .btn.ghost { background: #eef0f4; color: #253047; }
+      .modal small { color: #778096; }
+      .modal.fail { border-top-color: #c62836; text-align: center; }
+      .modal.fail h2 { color: #b42332; }
+      .modal.fail .modal-actions { justify-content: center; }
+      .modal.fail .btn { min-width: 110px; }
+      .not-deleted-note { display: none; align-items: center; gap: 10px; background: #fdecee; border: 1px solid #f5c2c9;
+                          border-left: 5px solid #c62836; color: #9b1c2b; border-radius: 8px; padding: 12px 16px;
+                          margin-bottom: 16px; font-weight: 600; transition: opacity .6s ease; }
+      .not-deleted-note.show { display: flex; }
+      .not-deleted-note.hide { opacity: 0; }
+    </style>
+{% endblock %}
+{% block content %}
+                <h1>User Management</h1>
+                <p class="sub">Create user and administrator accounts. Names are always kept in A–Z order with serial IDs from 101 (Admin first); IDs re-arrange automatically after every add or delete.</p>
+
+                <!-- Shown for 5 seconds after closing the "User Not Deleted" popup -->
+                <div class="not-deleted-note" id="notDeletedNote" role="status"><span style="font-size:18px">⛔</span><span id="notDeletedText"></span></div>
+
+                <!-- Add User Form -->
+                <form class="panel searchline" method="post" action="/users/save" id="addUserForm">
+                    <input type="text" name="fullName" placeholder="Full name" required>
+                    <input type="text" name="username" placeholder="Username" required>
+                    <input type="password" name="password" id="newPassword" placeholder="Password" required>
+                    <input type="password" name="retypePassword" id="retypePassword" placeholder="Retype password" required>
+                    <select name="role">
+                        <option value="User">User</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                    <button type="submit" class="btn">Add User</button>
+                </form>
+
+                <!-- Search User -->
+                <form class="searchline user-search" method="get" action="/users">
+                    <input type="text" name="q" value="{{ q or '' }}" placeholder="Search user (ID number or name)">
+                    <button type="submit" class="btn">Search</button>
+                    {% if q %}<a class="btn ghost" href="/users" style="background:#eef0f4;color:#253047">Show all</a>{% endif %}
+                </form>
+
+                <!-- Users Table -->
+                <div class="panel table-wrap">
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in rows %}
+                            <tr>
+                                <td>{{ u.id }}</td>
+                                <td>{{ u.full_name or u.username }}</td>
+                                <td>{{ u.username }}</td>
+                                <td><span class="role-pill {{ 'admin' if u.role == 'Admin' else 'user' }}">{{ u.role }}</span></td>
+                                <td>
+                                    <button type="button" class="btn tiny danger delete-user"
+                                            data-id="{{ u.id }}" data-name="{{ u.full_name or u.username }}"
+                                            data-username="{{ u.username }}"
+                                            {% if u.username|lower == 'admin' %}disabled title="The main Admin account cannot be deleted"{% endif %}>
+                                        Delete
+                                    </button>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="not-found">Not found — no user matches “{{ q }}”.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Password confirmation dialog for deleting a user -->
+                <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+                    <form class="modal" method="post" id="deleteForm">
+                        <div class="lock">🔒</div>
+                        <h2 id="deleteTitle">Security Verification Required</h2>
+                        <p>Deleting a user account is permanent and cannot be undone. To protect donor records and prevent
+                           unauthorised changes, the account holder's password is required to confirm this action.</p>
+                        <div class="target" id="deleteTarget"></div>
+                        <label>
+                            Password of this account
+                            <input type="password" name="password" id="deletePassword" placeholder="Enter this user's password" required autocomplete="off">
+                        </label>
+                        <small>Only a person who knows this account's password can delete it.</small>
+                        <div class="modal-actions">
+                            <button type="button" class="btn ghost" id="deleteCancel">Cancel</button>
+                            <button type="submit" class="btn danger">OK, Delete</button>
+                        </div>
+                    </form>
+                </div>
+                <!-- Message shown when a delete fails because of a wrong password -->
+                <div class="modal-backdrop" id="failModal" role="alertdialog" aria-modal="true" aria-labelledby="failTitle">
+                    <div class="modal fail">
+                        <div class="lock">⛔</div>
+                        <h2 id="failTitle">User Not Deleted</h2>
+                        <p id="failText"></p>
+                        <p><small>For security, a user account can only be deleted with that account's correct password.</small></p>
+                        <div class="modal-actions">
+                            <button type="button" class="btn" id="failOk">OK</button>
+                        </div>
+                    </div>
+                </div>
+{% endblock %}
+{% block scripts %}
+<script>
+    // Retype password must match
+    document.getElementById('addUserForm').addEventListener('submit', function (e) {
+        var p = document.getElementById('newPassword'), r = document.getElementById('retypePassword');
+        if (p.value !== r.value) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            alert('Password and Retype Password do not match.');
+            r.focus();
+        }
+    }, true);
+
+    // Delete -> ask for that user's password
+    var modal = document.getElementById('deleteModal');
+    var form = document.getElementById('deleteForm');
+    var pwd = document.getElementById('deletePassword');
+    document.querySelectorAll('.delete-user').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            form.action = '/users/' + btn.dataset.id + '/delete';
+            document.getElementById('deleteTarget').textContent =
+                'ID ' + btn.dataset.id + ' · ' + btn.dataset.name + ' (' + btn.dataset.username + ')';
+            pwd.value = '';
+            modal.classList.add('open');
+            pwd.focus();
+        });
+    });
+    function closeModal() { modal.classList.remove('open'); }
+
+    // Wrong password -> popup first (closes with OK), then a 5-second notice
+    var failMsg = document.querySelector('.delete-failed-msg');
+    var failModal = document.getElementById('failModal');
+    var failId = failMsg ? failMsg.dataset.id : '', failName = failMsg ? failMsg.dataset.name : '';
+    if (failMsg) {
+        document.getElementById('failText').textContent =
+            'The password you entered for ' + failName + ' (ID ' + failId + ') is incorrect, so this user ID could not be deleted.';
+        failModal.classList.add('open');
+        document.getElementById('failOk').focus();
+    }
+    function closeFail() {
+        if (!failModal.classList.contains('open')) return;
+        failModal.classList.remove('open');
+        var note = document.getElementById('notDeletedNote');
+        document.getElementById('notDeletedText').textContent =
+            'User ID ' + failId + ' (' + failName + ') was not deleted because the correct password was not provided. ' +
+            'This account is still active.';
+        note.classList.remove('hide');
+        note.classList.add('show');
+        setTimeout(function () { note.classList.add('hide'); }, 5000);
+        setTimeout(function () { note.classList.remove('show', 'hide'); }, 5600);
+    }
+    document.getElementById('failOk').addEventListener('click', closeFail);
+    failModal.addEventListener('click', function (e) { if (e.target === failModal) closeFail(); });
+    document.getElementById('deleteCancel').addEventListener('click', closeModal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal(); closeFail(); } });
+</script>
+{% endblock %}
