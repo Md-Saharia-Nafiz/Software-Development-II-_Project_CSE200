@@ -1,0 +1,69 @@
+{% extends "layout.html" %}
+{% block title %}Search Blood Donor | BloodLink{% endblock %}
+{% block content %}
+                <h1>Search Blood Donor</h1>
+                <p class="sub">Find available donors by blood group and Dhaka area.</p>
+
+                <form class="panel search-filters" method="get">
+                    <label>
+                        Blood Group
+                        <select name="group">
+                            <option value="All">All Blood Groups</option>
+                            {% for g in groups %}
+                            <option value="{{ g }}" {% if group == g %}selected{% endif %}>{{ g }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label>
+                        Area
+                        <select name="area">
+                            <option value="">All Dhaka Areas</option>
+                            {% for a in areas %}
+                            <option value="{{ a.name }}" {% if area == a.name %}selected{% endif %}>{{ a.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label>
+                        Availability
+                        <select name="availability">
+                            <option value="Available" {% if availability == 'Available' %}selected{% endif %}>Available only</option>
+                            <option value="All" {% if availability == 'All' %}selected{% endif %}>Include unavailable</option>
+                        </select>
+                    </label>
+
+                    <button class="btn">Search Donors</button>
+                </form>
+
+                <div class="panel table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Donor Code</th>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Blood Group</th>
+                                <th>Area</th>
+                                <th>Availability</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in rows %}
+                            <tr>
+                                <td>{{ d.donor_code }}</td>
+                                <td>{{ d.name }}</td>
+                                <td>{{ d.phone }}</td>
+                                <td>{{ d.blood_group }}</td>
+                                <td>{{ d.area }}</td>
+                                <td>{{ d.availability }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="empty">No matching donors found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+{% endblock %}

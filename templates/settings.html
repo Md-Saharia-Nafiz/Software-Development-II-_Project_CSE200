@@ -1,0 +1,72 @@
+{% extends "layout.html" %}
+{% block title %}Settings | BloodLink{% endblock %}
+{% block content %}
+                <h1>Settings</h1>
+                <p class="sub">Application information, brand information and password settings.</p>
+
+                <!-- Application Information Panel -->
+                <div class="panel">
+                    <h2>Application Information</h2>
+                    <p>
+                        <b>Application:</b> {{ app.APP_NAME }}<br>
+                        <b>Version:</b> {{ app.APP_VERSION }}<br>
+                        <b>Mode:</b> {{ app.APP_MODE }}<br>
+                        <b>Python:</b> {{ info.python }} ({{ info.python_impl }})<br>
+                        <b>Flask:</b> {{ info.flask }} &nbsp;·&nbsp; <b>Werkzeug:</b> {{ info.werkzeug }} &nbsp;·&nbsp; <b>Jinja2:</b> {{ info.jinja }}<br>
+                        <b>pywebview:</b> {{ info.pywebview }}<br>
+                        <b>Database:</b> data/bloodlink.db (SQLite {{ info.sqlite }})<br>
+                        <b>Operating system:</b> {{ info.os }}<br>
+                        <b>Default administrator:</b> Admin<br>
+                        <b>Signed in as:</b> {{ full_name }} ({{ user }}, {{ role }})<br>
+                        <b>Password:</b> <span style="letter-spacing:3px">••••••••</span>
+                        <small class="muted">(hidden for security)</small>
+                    </p>
+                </div>
+
+                <!-- Brand Information Panel -->
+                <div class="panel">
+                    <h2>Brand Information</h2>
+                    <div class="brand-hero">
+                        <img src="/brand/bloodlink-logo.svg" alt="BloodLink logo">
+                        <div>
+                            <h2>BloodLink</h2>
+                            <p><b>Every Drop Connects a Life.</b></p>
+                            <p>Smart Blood Donation Management System — Inside Dhaka</p>
+                        </div>
+                    </div>
+                    <div class="brand-grid">
+                        <div class="swatch"><i style="background:#741d2b"></i><b>Blood Maroon</b><small>#741D2B · Sidebar</small></div>
+                        <div class="swatch"><i style="background:#a5233b"></i><b>Life Red</b><small>#A5233B · Buttons</small></div>
+                        <div class="swatch"><i style="background:#fbecef"></i><b>Soft Rose</b><small>#FBECEF · Highlights</small></div>
+                        <div class="swatch"><i style="background:#f4f6fa"></i><b>Clinic Grey</b><small>#F4F6FA · Background</small></div>
+                        <div class="swatch"><i style="background:#253047"></i><b>Ink Navy</b><small>#253047 · Text</small></div>
+                        <div class="swatch"><i style="background:#17804e"></i><b>Care Green</b><small>#17804E · Success</small></div>
+                    </div>
+                    <p class="muted" style="margin-top:14px">Typeface: Segoe UI (fallback Arial). Full brand guide: <b>BRAND_INFO.md</b> in the project folder.</p>
+                </div>
+
+                <!-- Change Password Panel -->
+                <div class="panel">
+                    <h2>Change Password</h2>
+                    <form class="form-grid" method="post" action="/settings/password">
+                        <label>
+                            Current Password
+                            <input type="password" name="oldPassword" required>
+                        </label>
+                        <label>
+                            New Password
+                            <input type="password" name="newPassword" minlength="6" required>
+                        </label>
+                        <label>
+                            Confirm New Password
+                            <input type="password" name="confirmPassword" minlength="6" required>
+                        </label>
+                        <div class="form-actions">
+                            <button class="btn" type="submit">Update Password</button>
+                        </div>
+                    </form>
+
+                    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+                    {% if success %}<p class="success">{{ success }}</p>{% endif %}
+                </div>
+{% endblock %}

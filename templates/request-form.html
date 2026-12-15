@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+{% block title %}Create Blood Request | BloodLink{% endblock %}
+{% block content %}
+                <h1>Create Blood Request</h1>
+                <p class="sub">Enter the patient's blood requirement.</p>
+
+                <form class="panel form-grid" method="post" action="/requests/save">
+                    <label>
+                        Patient Name *
+                        <input name="patientName" required>
+                    </label>
+
+                    <label>
+                        Blood Group *
+                        <select name="bloodGroup">
+                            {% for g in groups %}<option value="{{ g }}">{{ g }}</option>{% endfor %}
+                        </select>
+                    </label>
+
+                    <label>
+                        Dhaka Area *
+                        <select name="area">
+                            {% for a in areas %}<option value="{{ a.name }}">{{ a.name }}</option>{% endfor %}
+                        </select>
+                    </label>
+
+                    <label>
+                        Hospital *
+                        <select name="hospital">
+                            {% for h in hospitals %}<option value="{{ h.name }}">{{ h.name }}</option>{% endfor %}
+                        </select>
+                    </label>
+
+                    <label>
+                        Number of Bags *
+                        <input type="number" name="bags" min="1" max="100" value="1" required>
+                    </label>
+
+                    <label>
+                        Needed Date
+                        <input type="date" name="neededDate">
+                    </label>
+
+                    <label>
+                        Contact Number *
+                        <input name="contact" required>
+                    </label>
+
+                    <label>
+                        Priority
+                        <select name="priority">
+                            <option>Normal</option>
+                            <option>Urgent</option>
+                            <option>Emergency</option>
+                        </select>
+                    </label>
+
+                    <label class="wide">
+                        Notes
+                        <textarea name="notes" rows="3"></textarea>
+                    </label>
+
+                    <div class="form-actions">
+                        <button class="btn">Create Request</button>
+                        <a class="btn secondary" href="/requests">Cancel</a>
+                    </div>
+                </form>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "layout.html" %}
+{% block title %}Blood Requests | BloodLink{% endblock %}
+{% block content %}
+        <!-- Page Heading -->
+        <div class="heading-row">
+          <div>
+            <h1>Blood Requests</h1>
+            <p class="sub">Create and manage patient blood requests.</p>
+          </div>
+          <a class="btn" href="/requests/new">＋ New Request</a>
+        </div>
+
+        <!-- Requests Table -->
+        <div class="panel table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Patient</th>
+                <th>Group</th>
+                <th>Area</th>
+                <th>Hospital</th>
+                <th>Bags</th>
+                <th>Needed Date</th>
+                <th>Contact</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in rows %}
+              <tr>
+                <td>{{ r.request_code }}</td>
+                <td>{{ r.patient_name }}</td>
+                <td>{{ r.blood_group }}</td>
+                <td>{{ r.area }}</td>
+                <td>{{ r.hospital }}</td>
+                <td>{{ r.bags }}</td>
+                <td>{{ r.needed_date or '' }}</td>
+                <td>{{ r.contact }}</td>
+                <td>{{ r.priority }}</td>
+                <td>
+                  <span class="pill">{{ r.status }}</span>
+                </td>
+                <td class="actions">
+                  <form method="post" action="/requests/{{ r.id }}/status">
+                    <select name="status">
+                      {% for s in ['Pending', 'Fulfilled', 'Cancelled'] %}
+                      <option value="{{ s }}" {% if r.status == s %}selected{% endif %}>{{ s }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn tiny secondary">Update</button>
+                  </form>
+
+                  <form method="post" action="/requests/{{ r.id }}/delete"
+                        onsubmit="return confirm('Delete this request?')">
+                    <button type="submit" class="btn tiny danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="11" class="empty">No blood requests yet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+{% endblock %}

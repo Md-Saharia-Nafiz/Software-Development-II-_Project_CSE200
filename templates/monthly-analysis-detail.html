@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+{% block title %}{{ monthName }} {{ analysisYear }} Analysis | BloodLink{% endblock %}
+{% block crumb %}Monthly Analysis{% endblock %}
+{% block content_class %}monthly-page{% endblock %}
+{% block content %}
+            <a class="back-months" href="/monthly-analysis">← Back to all months</a>
+            <div class="monthly-heading"><div><span class="eyebrow">MONTHLY PERFORMANCE · {{ analysisYear }}</span><h1>{{ monthName }} Analysis</h1><p class="sub">A detailed overview of donors, blood requests and successful donations.</p></div><span class="year-pill">{{ monthName }}</span></div>
+            <div class="monthly-kpis">
+                <div class="monthly-kpi"><span>TOTAL DONORS</span><strong>{{ totalDonors }}</strong><small>Registered this month</small></div>
+                <div class="monthly-kpi"><span>TOTAL REQUESTS</span><strong>{{ totalRequests }}</strong><small>Created this month</small></div>
+                <div class="monthly-kpi"><span>SUCCESSFUL DONATIONS</span><strong>{{ successfulDonations }}</strong><small>Recorded this month</small></div>
+                <div class="monthly-kpi"><span>PENDING REQUESTS</span><strong>{{ pendingRequests }}</strong><small>Currently pending</small></div>
+            </div>
+            <div class="chart-grid">
+                {% for cid, nid, title, desc, extra in [
+                    ("donorMetricChart", "donorMetricNote", "Total Donors", "New donor registrations in this month", "chart-mini"),
+                    ("requestMetricChart", "requestMetricNote", "Total Requests", "Blood requests created this month", "chart-mini"),
+                    ("donationMetricChart", "donationMetricNote", "Successful Donations", "Donations completed this month", "chart-mini"),
+                    ("pendingMetricChart", "pendingMetricNote", "Pending Requests", "Requests from this month still pending", "chart-mini"),
+                    ("bloodGroupChart", "bloodGroupNote", "Donors by Blood Group", "New donor registrations by blood type", "chart-doughnut"),
+                    ("areaChart", "areaNote", "Top Donor Areas", "Areas with the most new donors", ""),
+                    ("hospitalChart", "hospitalNote", "Hospital Request Count", "Blood requests grouped by hospital", "")] %}
+                <div class="chart-panel{% if cid == 'hospitalChart' %} chart-wide{% endif %}"><div class="chart-title"><div><h2>{{ title }}</h2><p>{{ desc }}</p><small class="chart-preview-note" id="{{ nid }}" hidden>Sample preview · no records yet</small></div></div><div class="chart-wrap {{ extra }}"><canvas id="{{ cid }}" class="bl-chart"></canvas></div></div>
+                {% endfor %}
+            </div>
+            <div class="monthly-actions">
+                <a href="/donors"><span>♙</span><div><b>Manage Donors</b><small>View, update and manage registered blood donors</small></div><strong>↗</strong></a>
+                <a href="/requests"><span>♡</span><div><b>Manage Blood Requests</b><small>Review and update patient blood requests</small></div><strong>↗</strong></a>
+                <a href="/search"><span>⌕</span><div><b>Search Blood Donor</b><small>Find available donors by blood group and area</small></div><strong>↗</strong></a>
+            </div>
+{% endblock %}
+{% block scripts %}
+<script>
+    const monthlyCharts = {{ chartJson | safe }};
+</script>
+<script src="/js/charts.js"></script>
+<script src="/js/monthly-analysis.js"></script>
+{% endblock %}

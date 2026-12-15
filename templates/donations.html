@@ -1,0 +1,80 @@
+{% extends "layout.html" %}
+{% block title %}Donation Management | BloodLink{% endblock %}
+{% block content %}
+                <h1>Donation Management</h1>
+                <p class="sub">Record successful blood donations.</p>
+
+                <!-- DONATION FORM -->
+                <form class="panel form-grid" method="post" action="/donations/save">
+                    <label>
+                        Donor *
+                        <select name="donorId" required>
+                            {% for d in donors %}
+                            <option value="{{ d.id }}">{{ d.donor_code }} | {{ d.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>
+                        Donation Date
+                        <input type="date" name="donationDate" value="{{ today }}" required>
+                    </label>
+                    <label>
+                        Hospital
+                        <input name="hospital" list="hospitalList">
+                        <datalist id="hospitalList">
+                            {% for h in hospitals %}<option value="{{ h.name }}">{% endfor %}
+                        </datalist>
+                    </label>
+                    <label>
+                        Bags
+                        <input type="number" name="bags" min="1" value="1">
+                    </label>
+                    <label class="wide">
+                        Notes
+                        <textarea name="notes"></textarea>
+                    </label>
+                    <div class="form-actions">
+                        <button class="btn">Record Donation</button>
+                    </div>
+                </form>
+
+                <!-- DONATIONS TABLE -->
+                <div class="panel table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Donor Code</th>
+                                <th>Donor Name</th>
+                                <th>Blood Group</th>
+                                <th>Date</th>
+                                <th>Hospital</th>
+                                <th>Bags</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in rows %}
+                            <tr>
+                                <td>{{ d.id }}</td>
+                                <td>{{ d.donor_code }}</td>
+                                <td>{{ d.donor_name }}</td>
+                                <td>{{ d.blood_group }}</td>
+                                <td>{{ d.donation_date }}</td>
+                                <td>{{ d.hospital }}</td>
+                                <td>{{ d.bags }}</td>
+                                <td>
+                                    <form method="post" action="/donations/{{ d.id }}/delete" onsubmit="return confirm('Delete this donation record?')">
+                                        <button class="btn tiny danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="8" class="empty">No donations recorded yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+{% endblock %}

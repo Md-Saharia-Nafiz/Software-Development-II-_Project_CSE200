@@ -1,0 +1,110 @@
+{% extends "layout.html" %}
+{% block title %}BloodLink{% endblock %}
+{% block head %}
+    <style>
+      .stat.c-purple strong,.stat.c-purple span{color:#8e24aa!important}
+      .stat.c-rose strong,.stat.c-rose span{color:#e11d74!important}
+      .stat.c-green strong,.stat.c-green span{color:#16a34a!important}
+      .stat.c-tomato strong,.stat.c-tomato span{color:#ff6347!important}
+      .stat.c-blue strong,.stat.c-blue span{color:#2563eb!important}
+      .stat.c-maroon strong,.stat.c-maroon span{color:#b00020!important}
+      .comp-pct.rbc{color:#d64545!important}.comp-pct.wbc{color:#1f9d55!important}.comp-pct.plt{color:#2f6fd0!important}
+      .comp-fill.rbc{background:#d64545!important}.comp-fill.wbc{background:#1f9d55!important}.comp-fill.plt{background:#2f6fd0!important}
+    </style>
+{% endblock %}
+{% block content %}
+                <h1>Dashboard</h1>
+                <p class="sub">Overview of your blood donation management system.</p>
+
+                <!-- STATS GRID -->
+                <div class="stats">
+                    <div class="stat c-purple">
+                        <span>REGISTERED DONORS</span>
+                        <strong>{{ donorCount }}</strong>
+                    </div>
+                    <div class="stat c-rose">
+                        <span>BLOOD REQUESTS</span>
+                        <strong>{{ requestCount }}</strong>
+                    </div>
+                    <div class="stat c-green">
+                        <span>SUCCESSFUL DONATIONS</span>
+                        <strong>{{ donationCount }}</strong>
+                    </div>
+                    <div class="stat c-tomato">
+                        <span>PENDING REQUESTS</span>
+                        <strong>{{ pendingCount }}</strong>
+                    </div>
+                    <div class="stat c-blue">
+                        <span>AVAILABLE DONORS</span>
+                        <strong>{{ availableCount }}</strong>
+                    </div>
+                    <div class="stat c-maroon">
+                        <span>EMERGENCY REQUESTS</span>
+                        <strong>{{ emergencyCount }}</strong>
+                    </div>
+                </div>
+
+                <!-- BLOOD COMPONENTS PANEL -->
+                <div class="panel components">
+                    <h2 class="comp-title">BLOOD COMPONENTS</h2>
+                    <p class="comp-sub">Approximate estimates of whole-blood volume</p>
+
+                    <div class="comp-card">
+                        <div class="comp-head">
+                            <h3>Red Blood Cells (RBC)</h3>
+                            <b class="comp-pct rbc">44%</b>
+                        </div>
+                        <div class="comp-track"><div class="comp-fill rbc" style="width:97.8%"></div></div>
+                        <p>Red Blood Cells are the most abundant blood cells, rich in hemoglobin, which gives blood its red color. They carry oxygen from the lungs to every tissue and bring carbon dioxide back to be exhaled. Made in the bone marrow, they live for about 120 days.</p>
+                    </div>
+
+                    <div class="comp-card">
+                        <div class="comp-head">
+                            <h3>White Blood Cells (WBC)</h3>
+                            <b class="comp-pct wbc">0.7%</b>
+                        </div>
+                        <div class="comp-track"><div class="comp-fill wbc" style="width:1.6%"></div></div>
+                        <p>White Blood Cells are the core defenders of the immune system. They track down and destroy bacteria, viruses and dead cells, for example by engulfing them (phagocytosis), helping the body resist infection and disease.</p>
+                    </div>
+
+                    <div class="comp-card">
+                        <div class="comp-head">
+                            <h3>Platelets</h3>
+                            <b class="comp-pct plt">0.3%</b>
+                        </div>
+                        <div class="comp-track"><div class="comp-fill plt" style="width:0.7%"></div></div>
+                        <p>Platelets are the smallest blood components. When a vessel is injured they gather at the wound and trigger clotting to stop bleeding. They are produced from megakaryocytes in the bone marrow and are essential for hemostasis.</p>
+                    </div>
+                </div>
+
+                <!-- RECENT BLOOD REQUESTS TABLE -->
+                <div class="panel">
+                    <h2>Recent Blood Requests</h2>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Blood Group</th>
+                                    <th>Area</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in recentRequests %}
+                                <tr>
+                                    <td>{{ r.patient_name }}</td>
+                                    <td>{{ r.blood_group }}</td>
+                                    <td>{{ r.area }}</td>
+                                    <td><span class="pill">{{ r.status }}</span></td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="empty">No requests yet.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+{% endblock %}

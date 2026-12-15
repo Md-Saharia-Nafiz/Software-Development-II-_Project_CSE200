@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+{% block title %}Reports & Analytics | BloodLink{% endblock %}
+{% block head %}
+    <style>
+      .rep-mini { height: 7px; background: #e5e7eb; border-radius: 20px; overflow: hidden; margin: 2px 0 8px; }
+      .rep-mini-fill { height: 100%; border-radius: 20px; }
+      .rep-card.c-tomato .rep-mini-fill { background: #ff6347; }
+      .rep-card.c-sky .rep-mini-fill { background: #0a84ff; }
+      .rep-card.c-indigo .rep-mini-fill { background: #5b3fc0; }
+      .rep-line + .rep-mini { margin-top: 3px; }
+    </style>
+{% endblock %}
+{% block content %}
+                <h1>Reports & Analytics</h1>
+                <p class="sub">System-wide summary and donor statistics.</p>
+
+                <div class="stats rep-top">
+                    <div class="rep-card c-green">
+                        <span class="rep-label">TOTAL DONORS</span>
+                        <strong class="rep-num">{{ donorCount }}</strong>
+                        <div class="rep-track"><div class="rep-fill" style="width:{{ donorPct }}%"></div></div>
+                    </div>
+                    <div class="rep-card c-red">
+                        <span class="rep-label">TOTAL BLOOD REQUESTS</span>
+                        <strong class="rep-num">{{ requestCount }}</strong>
+                        <div class="rep-track"><div class="rep-fill" style="width:{{ requestPct }}%"></div></div>
+                    </div>
+                    <div class="rep-card c-blue">
+                        <span class="rep-label">SUCCESSFUL DONATIONS</span>
+                        <strong class="rep-num">{{ donationCount }}</strong>
+                        <div class="rep-track"><div class="rep-fill" style="width:{{ donationPct }}%"></div></div>
+                    </div>
+                    <div class="rep-card c-purple">
+                        <span class="rep-label">PENDING REQUESTS</span>
+                        <strong class="rep-num">{{ pendingCount }}</strong>
+                        <div class="rep-track"><div class="rep-fill" style="width:{{ pendingPct }}%"></div></div>
+                    </div>
+                </div>
+
+                <div class="rep-bottom">
+                    {% for title, css, data in [
+                        ("DONORS BY BLOOD GROUP", "c-tomato", groupsWithDonors),
+                        ("TOP DONOR AREAS", "c-sky", topAreas),
+                        ("HOSPITAL REQUEST COUNTS", "c-indigo", hospitalCounts)] %}
+                    <div class="rep-card small {{ css }}">
+                        <span class="rep-label">{{ title }}</span>
+                        <div class="rep-box">
+                            {% set top = (data.values()|max) if data else 0 %}
+                            {% for key, value in data.items() %}
+                            <div class="rep-line"><b>{{ key }}</b><em>{{ value }}</em></div>
+                            <div class="rep-mini"><div class="rep-mini-fill" style="width:{{ 0 if not top else (value * 100 / top)|round(1) }}%"></div></div>
+                            {% else %}
+                            <b>No data</b>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="panel">
+                    <h2>Donors by Blood Group</h2>
+                    <div class="bars">
+                        {% for key, value in groupCounts.items() %}
+                        <div class="bar-row">
+                            <b>{{ key }}</b>
+                            <div class="bar-track">
+                                <div class="bar-fill" style="width:{{ 0 if donorCount == 0 else (value * 100 // donorCount) }}%"></div>
+                            </div>
+                            <span>{{ value }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <a class="btn" href="/reports/export">Export Report as CSV</a>
+                </div>
+{% endblock %}

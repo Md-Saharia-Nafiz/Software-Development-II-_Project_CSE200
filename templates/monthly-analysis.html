@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block title %}Monthly Analysis | BloodLink{% endblock %}
+{% block crumb %}Monthly Analysis{% endblock %}
+{% block content_class %}monthly-page{% endblock %}
+{% block content %}
+            <div class="monthly-heading"><div><span class="eyebrow">YEARLY PERFORMANCE</span><h1>Monthly Analysis</h1><p class="sub">Explore BloodLink activity month by month for {{ analysisYear }}.</p></div><span class="year-pill">{{ analysisYear }}</span></div>
+            <div class="monthly-note">Select any available month to view its donor, request, donation and hospital analytics. December will unlock when its reporting period is available.</div>
+            <div class="month-grid">
+                {% for month in months[:11] %}
+                <a class="month-card" href="/monthly-analysis/{{ loop.index }}">
+                    <span class="month-icon">▥</span><span class="month-name">{{ month }}</span>
+                    <span class="month-meta">{{ analysisYear }} · View analysis</span><span class="month-open">VIEW REPORT <b>↗</b></span>
+                </a>
+                {% endfor %}
+                <div class="month-card month-locked">
+                    <span class="month-icon">🔒</span><span class="month-name">December</span>
+                    <span class="month-meta">{{ analysisYear }} · Not available yet</span><span class="month-status">NO DATA · LOCKED</span>
+                </div>
+            </div>
+            <div class="monthly-footer"><span>📊</span><div><b>Data-driven insights</b><p>Monthly charts are calculated from donor registration dates, blood request dates and actual donation dates stored in the system.</p></div></div>
+{% endblock %}

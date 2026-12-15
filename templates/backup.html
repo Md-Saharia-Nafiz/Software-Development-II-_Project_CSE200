@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% block title %}Database Backup | BloodLink{% endblock %}
+{% block content %}
+                <h1>Database Backup</h1>
+                <p class="sub">Download or restore a copy of the local SQLite database file.</p>
+
+                <div class="panel">
+                    <h2>Create Backup</h2>
+                    <p>Download the current database file and keep it in a safe location.</p>
+                    <a class="btn" href="/backup/download">Download Database Backup</a>
+
+                    <hr>
+
+                    <h2>Restore Database Backup</h2>
+                    <p class="muted">Select a previous BloodLink .db backup file. The file is checked first, and the current database is saved automatically in the data folder before it is replaced.</p>
+
+                    <form method="post" action="/backup/restore" enctype="multipart/form-data"
+                          onsubmit="return confirm('Restore this backup? Current data will be replaced (a safety copy is kept).')">
+                        <input type="file" name="file" accept=".db" required>
+                        <button class="btn">Restore Backup File</button>
+                    </form>
+
+                    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+                    {% if success %}<p class="success">{{ success }}</p>{% endif %}
+                </div>
+{% endblock %}
