@@ -305,35 +305,8 @@ https://github.com/user-attachments/assets/1e8078fd-2119-4524-a51c-ec71a1f77e24
 
 ## 📁 Project Structure :
 
-BloodLink-inside_Dhaka-Python/
-│
-├── main.py                      # Application entry point
-├── RUN_BLOODLINK.bat             # Windows launcher
-├── requirements.txt              # Python dependencies
-├── BRAND_INFO.md                 # Brand identity and design details
-├── README.md                     # Project documentation
-│
-├── bloodlink/
-│   ├── __init__.py               # Flask application factory
-│   ├── config.py                 # Application configuration
-│   ├── database.py               # SQLite connection and schema
-│   ├── auth.py                   # Login, logout, access control
-│   ├── routes.py                 # Application routes and features
-│   ├── seed_data.py              # Default users, hospitals, and areas
-│   └── sample_data.py            # Sample donors, requests, and donations
-│
-├── data/
-│   ├── bloodlink.db              # Local SQLite database (created/used at runtime)
-│   └── secret.key                # Flask session signing key
-│
-├── templates/                    # Jinja2 HTML pages
-│
-└── static/
-    ├── brand/                    # BloodLink logo
-    ├── css/                      # Application styles
-    └── js/                       # Application JavaScript and charts
+<img width="683" height="548" alt="image" src="https://github.com/user-attachments/assets/d2712733-0ee5-404e-ba02-902be832ef29" />
 
-    
 
 ## 🗄️ Database Tables :
 
