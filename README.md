@@ -267,12 +267,12 @@ Other modules used by the application, such as SQLite, are included with Python.
 
 On initial database creation, the project seeds sample records. The included sample-data initializer defines **256 donors, 83 blood requests, and 44 donations**, alongside **41 hospitals and 62 areas**. Existing non-empty tables are not re-seeded with duplicate sample records.
 
-https://github.com/user-attachments/assets/1e8078fd-2119-4524-a51c-ec71a1f77e24
-
 
 ## 🖼️ Output Short Video :
 
 🎬 **Explore BloodLink through this short demonstration video.** It showcases the system's key features, including donor management, blood searching, request handling, donation tracking, and analytics, highlighting how BloodLink simplifies blood donation management across Dhaka City.
+
+https://github.com/user-attachments/assets/1e8078fd-2119-4524-a51c-ec71a1f77e24
 
 
 ## 📚 What I Learned from This Project :
